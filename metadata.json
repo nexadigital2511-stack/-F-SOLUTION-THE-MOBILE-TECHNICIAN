@@ -1,0 +1,6 @@
+{
+  "name": "F Solution - The Mobile Technician",
+  "description": "Mobile-first PWA invoice generator and receipt manager for a mobile phone shop.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
