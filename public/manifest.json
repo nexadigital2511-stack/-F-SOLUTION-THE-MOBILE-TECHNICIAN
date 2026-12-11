@@ -1,12 +1,11 @@
 {
   "id": "/",
-  "name": "F Solution - The Mobile Technician",
+  "name": "F Solution – The Mobile Technician",
   "short_name": "F Solution",
-  "description": "Mobile shop invoice generator and receipt manager for F Solution.",
-  "theme_color": "#FF8C00",
-  "background_color": "#000000",
+  "description": "Manage sales, create professional A4 invoices, and track mobile repairs offline with F Solution.",
+  "theme_color": "#050505",
+  "background_color": "#050505",
   "display": "standalone",
-  "orientation": "portrait-primary",
   "start_url": "/",
   "scope": "/",
   "icons": [

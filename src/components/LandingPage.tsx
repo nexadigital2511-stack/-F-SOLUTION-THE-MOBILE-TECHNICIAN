@@ -2,6 +2,7 @@ import {
   ArrowRight,
   BarChart3,
   Clock,
+  Download,
   FileText,
   IndianRupee,
   Package,
@@ -11,6 +12,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { motion } from 'motion/react';
+import { usePWAInstall } from '../hooks/usePWAInstall';
 import type { NavSection, RepairBillRecord, SalesInvoiceRecord, ShopSettings } from '../types/billing';
 import { formatINR } from '../utils/format';
 
@@ -78,6 +80,7 @@ export function LandingPage({
   repairBills,
   onGetStarted,
 }: LandingPageProps) {
+  const { isInstalled, install } = usePWAInstall();
   const logoSrc = settings.customLogoDataUrl || '/logo-small.png';
 
   const totalSales = salesInvoices.reduce((acc, inv) => acc + inv.totalAmount, 0);
@@ -152,11 +155,21 @@ export function LandingPage({
             </button>
           </nav>
 
-          <div className="shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {!isInstalled && (
+              <button
+                type="button"
+                onClick={() => void install()}
+                className="inline-flex min-h-[40px] sm:min-h-[44px] items-center justify-center gap-1.5 sm:gap-2 rounded-xl border border-[#00BFFF]/40 bg-[#101116] px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-semibold text-[#00BFFF] transition hover:border-[#00BFFF] hover:bg-[#00BFFF]/15 active:scale-[0.98] whitespace-nowrap shrink-0"
+              >
+                <Download className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+                <span>Download App</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => onGetStarted('dashboard')}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl brand-orange-gradient px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#FF8C00]/20 transition hover:brightness-110 active:scale-[0.98] whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[40px] sm:min-h-[44px] items-center justify-center gap-2 rounded-xl brand-orange-gradient px-3.5 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-bold text-white shadow-lg shadow-[#FF8C00]/20 transition hover:brightness-110 active:scale-[0.98] whitespace-nowrap shrink-0"
             >
               <span>Get Started</span>
             </button>
@@ -188,7 +201,7 @@ export function LandingPage({
               Manage sales, create professional invoices, track mobile repairs and organize your business with one simple platform.
             </p>
 
-            <div className="mt-8 flex flex-col items-center justify-center gap-3.5 sm:flex-row">
+            <div className="mt-8 flex flex-col items-center justify-center gap-3.5 sm:flex-row sm:flex-wrap">
               <button
                 type="button"
                 onClick={() => onGetStarted('dashboard')}
@@ -197,10 +210,20 @@ export function LandingPage({
                 <span>Get Started</span>
                 <ArrowRight className="h-4 w-4" />
               </button>
+              {!isInstalled && (
+                <button
+                  type="button"
+                  onClick={() => void install()}
+                  className="inline-flex min-h-[50px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-[#00BFFF]/45 bg-[#101116] px-7 py-3.5 text-sm font-bold text-[#00BFFF] shadow-lg shadow-[#00BFFF]/10 transition hover:border-[#00BFFF] hover:bg-[#00BFFF]/15 active:scale-[0.98] whitespace-nowrap"
+                >
+                  <Download className="h-4 w-4 shrink-0" />
+                  <span>Download App</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => scrollToSection('features')}
-                className="inline-flex min-h-[50px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#101116] px-7 py-3.5 text-sm font-semibold text-white transition hover:border-[#00BFFF]/50 hover:text-[#00BFFF] active:scale-[0.98] whitespace-nowrap"
+                className="inline-flex min-h-[50px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#101116] px-7 py-3.5 text-sm font-semibold text-white transition hover:border-white/35 active:scale-[0.98] whitespace-nowrap"
               >
                 <span>Explore Features</span>
               </button>
@@ -489,7 +512,7 @@ export function LandingPage({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-6 text-sm text-[#A1A1AA]">
+            <div className="flex flex-wrap items-center gap-5 sm:gap-6 text-sm text-[#A1A1AA]">
               <button
                 type="button"
                 onClick={() => onGetStarted('dashboard')}
@@ -511,6 +534,16 @@ export function LandingPage({
               >
                 Contact
               </button>
+              {!isInstalled && (
+                <button
+                  type="button"
+                  onClick={() => void install()}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#00BFFF]/40 bg-[#101116] px-3.5 py-1.5 text-xs font-bold text-[#00BFFF] transition hover:border-[#00BFFF] hover:bg-[#00BFFF]/15 whitespace-nowrap"
+                >
+                  <Download className="h-3.5 w-3.5 shrink-0" />
+                  <span>Download App</span>
+                </button>
+              )}
             </div>
           </div>
 

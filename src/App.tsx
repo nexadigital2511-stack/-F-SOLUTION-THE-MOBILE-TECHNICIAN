@@ -8,8 +8,10 @@ import { MobileBottomBar, MobileTopHeader, SidebarNav } from './components/Navig
 import { NewInvoiceForm } from './components/NewInvoiceForm';
 import { NewRepairForm } from './components/NewRepairForm';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { PWAInstallModal } from './components/PWAInstallButton';
 import { ReceiptView } from './components/ReceiptView';
 import { SettingsView } from './components/SettingsView';
+import { SplashScreen } from './components/SplashScreen';
 import { ToastContainer, type ToastItem } from './components/Toast';
 import type {
   ActiveReceipt,
@@ -59,8 +61,19 @@ const SECTION_META: Record<NavSection, { title: string; subtitle: string }> = {
   },
 };
 
+function isStandaloneDisplay(): boolean {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    (window.navigator as unknown as { standalone?: boolean }).standalone === true
+  );
+}
+
 export default function App() {
-  const [viewMode, setViewMode] = useState<'landing' | 'app'>('landing');
+  const [showSplash, setShowSplash] = useState<boolean>(() => isStandaloneDisplay());
+  const [viewMode, setViewMode] = useState<'landing' | 'app'>(() =>
+    isStandaloneDisplay() ? 'app' : 'landing'
+  );
   const [activeSection, setActiveSection] = useState<NavSection>('dashboard');
   const [settings, setSettings] = useState<ShopSettings>(() => loadSettings());
   const [salesInvoices, setSalesInvoices] = useState<SalesInvoiceRecord[]>(() =>
@@ -69,6 +82,10 @@ export default function App() {
   const [repairBills, setRepairBills] = useState<RepairBillRecord[]>(() => loadRepairBills());
   const [activeReceipt, setActiveReceipt] = useState<ActiveReceipt | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
+
+  const handleSplashComplete = useCallback(() => {
+    setShowSplash(false);
+  }, []);
 
   const notify = useCallback((message: string, tone: 'success' | 'error' = 'success') => {
     const id = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
@@ -172,6 +189,7 @@ export default function App() {
   if (viewMode === 'landing') {
     return (
       <>
+        <SplashScreen visible={showSplash} onComplete={handleSplashComplete} />
         <OfflineIndicator />
         <LandingPage
           settings={settings}
@@ -179,6 +197,7 @@ export default function App() {
           repairBills={repairBills}
           onGetStarted={handleEnterApp}
         />
+        <PWAInstallModal />
         <ToastContainer toasts={toasts} onDismiss={dismissToast} />
       </>
     );
@@ -186,6 +205,7 @@ export default function App() {
 
   return (
     <div className="min-h-dvh bg-[#050505] text-white flex flex-col lg:flex-row">
+      <SplashScreen visible={showSplash} onComplete={handleSplashComplete} />
       <OfflineIndicator />
 
       {/* Desktop Sidebar */}
@@ -319,6 +339,9 @@ export default function App() {
         hasActiveReceipt={Boolean(activeReceipt)}
         onSelectSection={handleSelectSection}
       />
+
+      {/* PWA Install Guide Modal */}
+      <PWAInstallModal />
 
       {/* Toast Notifications */}
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
