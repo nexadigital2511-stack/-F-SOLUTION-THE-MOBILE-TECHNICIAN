@@ -2,9 +2,9 @@ import {
   ArrowUpRight,
   ChevronRight,
   ClipboardList,
+  Clock,
   FilePlus2,
   IndianRupee,
-  ReceiptText,
   TrendingUp,
   Wrench,
 } from 'lucide-react';
@@ -77,7 +77,9 @@ export function DashboardView({
     const totalSales = salesInvoices.reduce((acc, inv) => acc + inv.totalAmount, 0);
     const totalRepairRevenue = repairBills.reduce((acc, bill) => acc + bill.totalAmount, 0);
     const totalRevenue = totalSales + totalRepairRevenue;
+    const pendingSalesBalance = salesInvoices.reduce((acc, inv) => acc + inv.balanceDue, 0);
     const pendingRepairBalance = repairBills.reduce((acc, bill) => acc + bill.remainingBalance, 0);
+    const pendingPayments = pendingSalesBalance + pendingRepairBalance;
 
     return {
       totalSales,
@@ -85,7 +87,7 @@ export function DashboardView({
       totalRepairingBills: repairBills.length,
       totalRepairRevenue,
       totalRevenue,
-      pendingRepairBalance,
+      pendingPayments,
     };
   }, [salesInvoices, repairBills]);
 
@@ -174,13 +176,6 @@ export function DashboardView({
       {/* KPI Metrics Grid */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <DashboardStatCard
-          label="Total Revenue"
-          value={formatINR(metrics.totalRevenue)}
-          sublabel="Combined sales & repair billing"
-          icon={TrendingUp}
-          accent="gradient"
-        />
-        <DashboardStatCard
           label="Total Sales"
           value={formatINR(metrics.totalSales)}
           sublabel={`${metrics.totalInvoices} ${metrics.totalInvoices === 1 ? 'sales invoice' : 'sales invoices'}`}
@@ -188,22 +183,25 @@ export function DashboardView({
           accent="orange"
         />
         <DashboardStatCard
-          label="Total Invoices"
-          value={String(metrics.totalInvoices)}
-          sublabel="Mobile & product sales"
-          icon={ReceiptText}
+          label="Repairing Jobs"
+          value={String(metrics.totalRepairingBills)}
+          sublabel={`${formatINR(metrics.totalRepairRevenue)} repair billing`}
+          icon={Wrench}
+          accent="blue"
+        />
+        <DashboardStatCard
+          label="Pending Payments"
+          value={formatINR(metrics.pendingPayments)}
+          sublabel="Unpaid sales & repair balances"
+          icon={Clock}
           accent="pink"
         />
         <DashboardStatCard
-          label="Total Repairing Bills"
-          value={String(metrics.totalRepairingBills)}
-          sublabel={
-            metrics.pendingRepairBalance > 0
-              ? `${formatINR(metrics.pendingRepairBalance)} balance due`
-              : `${formatINR(metrics.totalRepairRevenue)} repair billing`
-          }
-          icon={Wrench}
-          accent="blue"
+          label="Total Revenue"
+          value={formatINR(metrics.totalRevenue)}
+          sublabel="Combined sales & repair billing"
+          icon={TrendingUp}
+          accent="gradient"
         />
       </section>
 

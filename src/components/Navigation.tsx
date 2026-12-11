@@ -1,4 +1,5 @@
 import {
+  ArrowLeft,
   ClipboardList,
   FilePlus2,
   History,
@@ -18,6 +19,7 @@ interface NavigationProps {
   hasActiveReceipt: boolean;
   settings: ShopSettings;
   onSelectSection: (section: NavSection) => void;
+  onBackToLanding?: () => void;
 }
 
 export const NAV_SECTIONS: {
@@ -39,6 +41,7 @@ export function SidebarNav({
   hasActiveReceipt,
   settings,
   onSelectSection,
+  onBackToLanding,
 }: NavigationProps) {
   const logoSrc = settings.customLogoDataUrl || '/logo-small.png';
 
@@ -95,12 +98,19 @@ export function SidebarNav({
         })}
       </nav>
 
-      {/* Bottom Install & Quick Summary */}
+      {/* Bottom Install & Back to Website */}
       <div className="border-t border-white/10 p-4 space-y-3">
         <PWAInstallButton variant="compact" />
-        <p className="text-[11px] leading-relaxed text-neutral-500">
-          Offline-ready local billing for sales &amp; repairs.
-        </p>
+        {onBackToLanding && (
+          <button
+            type="button"
+            onClick={onBackToLanding}
+            className="flex min-h-[40px] w-full items-center gap-2 rounded-xl border border-white/10 bg-[#101116] px-3 py-2 text-xs font-semibold text-[#A1A1AA] transition hover:border-white/25 hover:text-white"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to Website</span>
+          </button>
+        )}
       </div>
     </aside>
   );
@@ -111,6 +121,7 @@ export function MobileTopHeader({
   activeSection,
   hasActiveReceipt,
   onSelectSection,
+  onBackToLanding,
 }: NavigationProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const logoSrc = settings.customLogoDataUrl || '/logo-small.png';
@@ -217,6 +228,22 @@ export function MobileTopHeader({
                   );
                 })}
               </nav>
+
+              {onBackToLanding && (
+                <div className="border-t border-white/10 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDrawerOpen(false);
+                      onBackToLanding();
+                    }}
+                    className="flex min-h-[46px] w-full items-center gap-2.5 rounded-xl border border-white/10 bg-[#101116] px-3.5 py-2.5 text-sm font-semibold text-[#A1A1AA] hover:text-white"
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                    <span>Back to Website</span>
+                  </button>
+                </div>
+              )}
             </motion.div>
           </div>
         )}

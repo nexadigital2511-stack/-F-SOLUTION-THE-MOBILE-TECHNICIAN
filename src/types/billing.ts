@@ -11,12 +11,27 @@ export type NavSection =
 export interface ShopSettings {
   shopName: string;
   shopTagline: string;
+  ownerName: string;
   shopAddress: string;
   shopMobile: string;
   gstin: string;
+  panNumber: string;
   gstEnabled: boolean;
   gstRate: number;
   customLogoDataUrl: string;
+  signatureDataUrl: string;
+  defaultTerms: string;
+}
+
+export interface SalesInvoiceItem {
+  id: string;
+  productName: string;
+  phoneModel: string;
+  imei: string;
+  warrantyMonths: number;
+  qty: number;
+  rate: number;
+  amount: number;
 }
 
 export interface SalesInvoiceRecord {
@@ -26,8 +41,14 @@ export interface SalesInvoiceRecord {
   createdAt: string;
   dateFormatted: string;
   dateTimeFormatted: string;
+  dueDateFormatted: string;
   customerName: string;
   customerMobile: string;
+  customerAddress: string;
+  shipToName: string;
+  shipToAddress: string;
+  items: SalesInvoiceItem[];
+  // Summary fields preserved for history search & backwards compatibility
   productName: string;
   phoneModel: string;
   imei: string;
@@ -35,7 +56,10 @@ export interface SalesInvoiceRecord {
   price: number;
   discount: number;
   totalAmount: number;
+  receivedAmount: number;
+  balanceDue: number;
   paymentMethod: PaymentMethod;
+  termsAndConditions: string;
   shopSnapshot: ShopSettings;
 }
 
@@ -46,8 +70,10 @@ export interface RepairBillRecord {
   createdAt: string;
   dateFormatted: string;
   dateTimeFormatted: string;
+  dueDateFormatted: string;
   customerName: string;
   customerMobile: string;
+  customerAddress: string;
   productName: string;
   mobileBrand: string;
   mobileModel: string;
@@ -64,24 +90,29 @@ export interface RepairBillRecord {
   advancePayment: number;
   remainingBalance: number;
   paymentMethod: PaymentMethod;
+  termsAndConditions: string;
   shopSnapshot: ShopSettings;
 }
 
 export interface SalesInvoiceDraft {
   customerName: string;
   customerMobile: string;
-  productName: string;
-  phoneModel: string;
-  imei: string;
-  warrantyMonths: number;
-  price: number;
+  customerAddress: string;
+  shipToName: string;
+  shipToAddress: string;
+  dueDate: string;
+  items: Omit<SalesInvoiceItem, 'amount'>[];
   discount: number;
+  receivedAmount: number;
   paymentMethod: PaymentMethod;
+  termsAndConditions?: string;
 }
 
 export interface RepairBillDraft {
   customerName: string;
   customerMobile: string;
+  customerAddress: string;
+  dueDate: string;
   productName: string;
   mobileBrand: string;
   mobileModel: string;
@@ -95,6 +126,7 @@ export interface RepairBillDraft {
   discount: number;
   advancePayment: number;
   paymentMethod: PaymentMethod;
+  termsAndConditions?: string;
 }
 
 export type ActiveReceipt =

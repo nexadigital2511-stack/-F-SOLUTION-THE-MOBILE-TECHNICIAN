@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useState } from 'react';
 import { DashboardView } from './components/DashboardView';
 import { HistoryView } from './components/HistoryView';
+import { LandingPage } from './components/LandingPage';
 import { MobileBottomBar, MobileTopHeader, SidebarNav } from './components/Navigation';
 import { NewInvoiceForm } from './components/NewInvoiceForm';
 import { NewRepairForm } from './components/NewRepairForm';
@@ -59,6 +60,7 @@ const SECTION_META: Record<NavSection, { title: string; subtitle: string }> = {
 };
 
 export default function App() {
+  const [viewMode, setViewMode] = useState<'landing' | 'app'>('landing');
   const [activeSection, setActiveSection] = useState<NavSection>('dashboard');
   const [settings, setSettings] = useState<ShopSettings>(() => loadSettings());
   const [salesInvoices, setSalesInvoices] = useState<SalesInvoiceRecord[]>(() =>
@@ -79,6 +81,19 @@ export default function App() {
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
+
+  const handleEnterApp = (targetSection: NavSection = 'dashboard') => {
+    setActiveReceipt(null);
+    setActiveSection(targetSection);
+    setViewMode('app');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleBackToLanding = () => {
+    setActiveReceipt(null);
+    setViewMode('landing');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const handleSelectSection = (section: NavSection) => {
     setActiveReceipt(null);
@@ -154,6 +169,21 @@ export default function App() {
     ? `receipt-${activeReceipt.kind}-${activeReceipt.record.id}`
     : activeSection;
 
+  if (viewMode === 'landing') {
+    return (
+      <>
+        <OfflineIndicator />
+        <LandingPage
+          settings={settings}
+          salesInvoices={salesInvoices}
+          repairBills={repairBills}
+          onGetStarted={handleEnterApp}
+        />
+        <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+      </>
+    );
+  }
+
   return (
     <div className="min-h-dvh bg-[#050505] text-white flex flex-col lg:flex-row">
       <OfflineIndicator />
@@ -164,6 +194,7 @@ export default function App() {
         hasActiveReceipt={Boolean(activeReceipt)}
         settings={settings}
         onSelectSection={handleSelectSection}
+        onBackToLanding={handleBackToLanding}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -173,6 +204,7 @@ export default function App() {
           hasActiveReceipt={Boolean(activeReceipt)}
           settings={settings}
           onSelectSection={handleSelectSection}
+          onBackToLanding={handleBackToLanding}
         />
 
         {/* Desktop Top Bar */}

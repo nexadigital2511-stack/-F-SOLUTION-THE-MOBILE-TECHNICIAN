@@ -1,7 +1,12 @@
 import { AlertCircle, Check, Wrench } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import type { PaymentMethod, RepairBillDraft, ShopSettings } from '../types/billing';
-import { calculateGstBreakdown, formatINR } from '../utils/format';
+import {
+  calculateGstBreakdown,
+  formatDateInputValue,
+  formatINR,
+  numberToIndianWords,
+} from '../utils/format';
 
 interface NewRepairFormProps {
   settings: ShopSettings;
@@ -28,6 +33,8 @@ const PAYMENT_METHODS: PaymentMethod[] = ['Cash', 'UPI', 'Card', 'EMI'];
 export function NewRepairForm({ settings, onGenerateRepairBill }: NewRepairFormProps) {
   const [customerName, setCustomerName] = useState('');
   const [customerMobile, setCustomerMobile] = useState('');
+  const [customerAddress, setCustomerAddress] = useState('');
+  const [dueDate, setDueDate] = useState(() => formatDateInputValue(new Date()));
   const [productName, setProductName] = useState('Mobile Phone');
   const [mobileBrand, setMobileBrand] = useState('');
   const [mobileModel, setMobileModel] = useState('');
@@ -157,7 +164,9 @@ export function NewRepairForm({ settings, onGenerateRepairBill }: NewRepairFormP
     }
 
     const parsedDiscount = discountStr.trim() === '' ? 0 : Number.parseFloat(discountStr);
-    const subtotal = (Number.isFinite(parsedPartsCost) ? parsedPartsCost : 0) + (Number.isFinite(parsedLabour) ? parsedLabour : 0);
+    const subtotal =
+      (Number.isFinite(parsedPartsCost) ? parsedPartsCost : 0) +
+      (Number.isFinite(parsedLabour) ? parsedLabour : 0);
     if (!Number.isFinite(parsedDiscount) || parsedDiscount < 0) {
       nextErrors.discount = 'Discount cannot be negative.';
     } else if (parsedDiscount > subtotal) {
@@ -165,7 +174,8 @@ export function NewRepairForm({ settings, onGenerateRepairBill }: NewRepairFormP
     }
 
     const netTotal = Math.max(0, subtotal - (Number.isFinite(parsedDiscount) ? parsedDiscount : 0));
-    const parsedAdvance = advancePaymentStr.trim() === '' ? 0 : Number.parseFloat(advancePaymentStr);
+    const parsedAdvance =
+      advancePaymentStr.trim() === '' ? 0 : Number.parseFloat(advancePaymentStr);
     if (!Number.isFinite(parsedAdvance) || parsedAdvance < 0) {
       nextErrors.advancePayment = 'Advance payment cannot be negative.';
     } else if (parsedAdvance > netTotal) {
@@ -188,6 +198,8 @@ export function NewRepairForm({ settings, onGenerateRepairBill }: NewRepairFormP
     onGenerateRepairBill({
       customerName: customerName.trim(),
       customerMobile: cleanMobile,
+      customerAddress: customerAddress.trim(),
+      dueDate,
       productName: productName.trim(),
       mobileBrand: mobileBrand.trim(),
       mobileModel: mobileModel.trim(),
@@ -201,10 +213,13 @@ export function NewRepairForm({ settings, onGenerateRepairBill }: NewRepairFormP
       discount: parsedDiscount,
       advancePayment: parsedAdvance,
       paymentMethod,
+      termsAndConditions: settings.defaultTerms,
     });
 
     setCustomerName('');
     setCustomerMobile('');
+    setCustomerAddress('');
+    setDueDate(formatDateInputValue(new Date()));
     setProductName('Mobile Phone');
     setMobileBrand('');
     setMobileModel('');
@@ -273,6 +288,36 @@ export function NewRepairForm({ settings, onGenerateRepairBill }: NewRepairFormP
                   className={`${inputClass(Boolean(errors.customerMobile))} tabular-nums`}
                 />
                 {errors.customerMobile && <FieldError message={errors.customerMobile} />}
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <label htmlFor="rpr-customerAddress" className="block text-sm font-medium text-neutral-200">
+                    Customer Address
+                  </label>
+                  <span className="text-xs text-[#A1A1AA]">Optional</span>
+                </div>
+                <input
+                  id="rpr-customerAddress"
+                  type="text"
+                  placeholder="City / Area / Address"
+                  value={customerAddress}
+                  onChange={(e) => setCustomerAddress(e.target.value)}
+                  className={inputClass(false)}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="rpr-dueDate" className="block text-sm font-medium text-neutral-200 mb-2">
+                  Delivery / Due Date
+                </label>
+                <input
+                  id="rpr-dueDate"
+                  type="date"
+                  value={dueDate}
+                  onChange={(e) => setDueDate(e.target.value)}
+                  className={`${inputClass(false)} tabular-nums`}
+                />
               </div>
             </div>
           </section>
@@ -663,7 +708,7 @@ export function NewRepairForm({ settings, onGenerateRepairBill }: NewRepairFormP
                 {gstPreview && (
                   <div className="pt-2.5 border-t border-white/10 space-y-1.5 text-xs text-[#A1A1AA]">
                     <div className="flex items-center justify-between">
-                      <span>Taxable Value</span>
+                      <span>Taxable Amount</span>
                       <span className="tabular-nums">{formatINR(gstPreview.taxable, 2)}</span>
                     </div>
                     <div className="flex items-center justify-between">
@@ -697,6 +742,9 @@ export function NewRepairForm({ settings, onGenerateRepairBill }: NewRepairFormP
                     {formatINR(totals.remainingBalance)}
                   </span>
                 </div>
+                <p className="pt-1 text-xs leading-relaxed text-[#A1A1AA]">
+                  {numberToIndianWords(totals.totalAmount)}
+                </p>
               </div>
 
               <button
