@@ -437,7 +437,7 @@ export default function App() {
   }
 
   // Public Website Overview (authenticated or unauthenticated preview — zero private data leaked when signed out)
-  if (viewMode === 'landing' && !needsSetup) {
+  if (viewMode === 'landing') {
     return (
       <>
         <SplashScreen visible={showSplash} onComplete={handleSplashComplete} />
@@ -462,7 +462,10 @@ export default function App() {
         <SplashScreen visible={showSplash} onComplete={handleSplashComplete} />
         <OfflineIndicator />
         {needsSetup || authScreen === 'setup' ? (
-          <CreateAdminView onSetupComplete={handleAdminSetupComplete} />
+          <CreateAdminView
+            onSetupComplete={handleAdminSetupComplete}
+            onViewWebsite={() => setViewMode('landing')}
+          />
         ) : authScreen === 'forgot' ? (
           <ForgotPasswordView
             onBackToLogin={() => setAuthScreen('login')}

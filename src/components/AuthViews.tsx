@@ -107,9 +107,10 @@ function AuthShell({ children, onViewWebsite }: AuthShellProps) {
 
 interface CreateAdminViewProps {
   onSetupComplete: (createdEmail: string) => void;
+  onViewWebsite?: () => void;
 }
 
-export function CreateAdminView({ onSetupComplete }: CreateAdminViewProps) {
+export function CreateAdminView({ onSetupComplete, onViewWebsite }: CreateAdminViewProps) {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -161,7 +162,7 @@ export function CreateAdminView({ onSetupComplete }: CreateAdminViewProps) {
 
   if (recoveryKey) {
     return (
-      <AuthShell>
+      <AuthShell onViewWebsite={onViewWebsite}>
         <div className="text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
             <ShieldCheck className="h-6 w-6" />
@@ -207,7 +208,7 @@ export function CreateAdminView({ onSetupComplete }: CreateAdminViewProps) {
   }
 
   return (
-    <AuthShell>
+    <AuthShell onViewWebsite={onViewWebsite}>
       <div className="text-center">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#FF8C00]/30 bg-[#FF8C00]/10 text-[#FF8C00]">
           <ShieldCheck className="h-6 w-6" />

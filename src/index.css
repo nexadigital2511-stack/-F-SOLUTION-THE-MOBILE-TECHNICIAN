@@ -13,11 +13,23 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   body {
     background-color: #050505;
     color: #ffffff;
     min-height: 100dvh;
     overflow-x: hidden;
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid #00BFFF;
+    outline-offset: 2px;
   }
 
   input[type="number"]::-webkit-outer-spin-button,
