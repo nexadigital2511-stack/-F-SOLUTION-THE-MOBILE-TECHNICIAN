@@ -6,6 +6,7 @@ export type NavSection =
   | 'new-repair'
   | 'invoice-history'
   | 'repair-history'
+  | 'users'
   | 'settings';
 
 export interface ShopSettings {

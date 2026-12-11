@@ -15,6 +15,10 @@ import { formatINR } from '../utils/format';
 interface DashboardViewProps {
   salesInvoices: SalesInvoiceRecord[];
   repairBills: RepairBillRecord[];
+  canCreateInvoice?: boolean;
+  canCreateRepair?: boolean;
+  canViewInvoices?: boolean;
+  canViewRepairs?: boolean;
   onNavigate: (section: NavSection) => void;
   onOpenSale: (record: SalesInvoiceRecord) => void;
   onOpenRepair: (record: RepairBillRecord) => void;
@@ -67,6 +71,10 @@ export function DashboardStatCard({ label, value, sublabel, icon: Icon, accent }
 export function DashboardView({
   salesInvoices,
   repairBills,
+  canCreateInvoice = true,
+  canCreateRepair = true,
+  canViewInvoices = true,
+  canViewRepairs = true,
   onNavigate,
   onOpenSale,
   onOpenRepair,
@@ -153,22 +161,26 @@ export function DashboardView({
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center shrink-0">
-            <button
-              type="button"
-              onClick={() => onNavigate('new-invoice')}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl brand-orange-gradient px-5 py-3 text-sm font-bold text-white shadow-lg shadow-[#FF8C00]/20 transition hover:brightness-110 active:scale-[0.98] whitespace-nowrap"
-            >
-              <FilePlus2 className="h-4 w-4" />
-              <span>Create Invoice</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('new-repair')}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#00BFFF]/40 bg-[#00BFFF]/10 px-5 py-3 text-sm font-bold text-[#00BFFF] transition hover:bg-[#00BFFF]/20 active:scale-[0.98] whitespace-nowrap"
-            >
-              <Wrench className="h-4 w-4" />
-              <span>Create Repairing Bill</span>
-            </button>
+            {canCreateInvoice && (
+              <button
+                type="button"
+                onClick={() => onNavigate('new-invoice')}
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl brand-orange-gradient px-5 py-3 text-sm font-bold text-white shadow-lg shadow-[#FF8C00]/20 transition hover:brightness-110 active:scale-[0.98] whitespace-nowrap"
+              >
+                <FilePlus2 className="h-4 w-4" />
+                <span>Create Invoice</span>
+              </button>
+            )}
+            {canCreateRepair && (
+              <button
+                type="button"
+                onClick={() => onNavigate('new-repair')}
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#00BFFF]/40 bg-[#00BFFF]/10 px-5 py-3 text-sm font-bold text-[#00BFFF] transition hover:bg-[#00BFFF]/20 active:scale-[0.98] whitespace-nowrap"
+              >
+                <Wrench className="h-4 w-4" />
+                <span>Create Repairing Bill</span>
+              </button>
+            )}
           </div>
         </div>
       </section>
@@ -330,120 +342,130 @@ export function DashboardView({
       </section>
 
       {/* Recent Invoices & Recent Repairing Bills */}
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {/* Recent Invoices */}
-        <div className="rounded-2xl border border-white/10 bg-[#101116] p-5 sm:p-6">
-          <div className="flex items-center justify-between gap-4 mb-4">
-            <h2 className="text-base font-bold text-white">Recent Invoices</h2>
-            <button
-              type="button"
-              onClick={() => onNavigate('invoice-history')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#FF8C00] hover:underline whitespace-nowrap"
-            >
-              <span>View all</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
-
-          {recentSales.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-white/10 bg-[#0A0B0F] p-6 text-center">
-              <p className="text-sm text-[#A1A1AA]">No sales invoices created yet.</p>
-              <button
-                type="button"
-                onClick={() => onNavigate('new-invoice')}
-                className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/15"
-              >
-                <FilePlus2 className="h-4 w-4 text-[#FF8C00]" />
-                <span>Create Invoice</span>
-              </button>
-            </div>
-          ) : (
-            <div className="divide-y divide-white/10">
-              {recentSales.map((inv) => (
+      {(canViewInvoices || canViewRepairs) && (
+        <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {/* Recent Invoices */}
+          {canViewInvoices && (
+            <div className="rounded-2xl border border-white/10 bg-[#101116] p-5 sm:p-6">
+              <div className="flex items-center justify-between gap-4 mb-4">
+                <h2 className="text-base font-bold text-white">Recent Invoices</h2>
                 <button
-                  key={inv.id}
                   type="button"
-                  onClick={() => onOpenSale(inv)}
-                  className="flex min-h-[56px] w-full items-center justify-between gap-3 py-3 text-left transition hover:bg-white/[0.02] rounded-lg px-2 -mx-2"
+                  onClick={() => onNavigate('invoice-history')}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#FF8C00] hover:underline whitespace-nowrap"
                 >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-white">{inv.customerName}</p>
-                    <p className="truncate text-xs text-[#A1A1AA]">
-                      {inv.productName} · {inv.invoiceNumber}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-sm font-bold tabular-nums text-white">
-                      {formatINR(inv.totalAmount)}
-                    </span>
-                    <ChevronRight className="h-4 w-4 text-neutral-500" />
-                  </div>
+                  <span>View all</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
                 </button>
-              ))}
-            </div>
-          )}
-        </div>
+              </div>
 
-        {/* Recent Repairing Bills */}
-        <div className="rounded-2xl border border-white/10 bg-[#101116] p-5 sm:p-6">
-          <div className="flex items-center justify-between gap-4 mb-4">
-            <h2 className="text-base font-bold text-white">Recent Repairing Bills</h2>
-            <button
-              type="button"
-              onClick={() => onNavigate('repair-history')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#00BFFF] hover:underline whitespace-nowrap"
-            >
-              <span>View all</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
-
-          {recentRepairs.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-white/10 bg-[#0A0B0F] p-6 text-center">
-              <p className="text-sm text-[#A1A1AA]">No repairing bills created yet.</p>
-              <button
-                type="button"
-                onClick={() => onNavigate('new-repair')}
-                className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/15"
-              >
-                <ClipboardList className="h-4 w-4 text-[#00BFFF]" />
-                <span>Create Repairing Bill</span>
-              </button>
-            </div>
-          ) : (
-            <div className="divide-y divide-white/10">
-              {recentRepairs.map((bill) => (
-                <button
-                  key={bill.id}
-                  type="button"
-                  onClick={() => onOpenRepair(bill)}
-                  className="flex min-h-[56px] w-full items-center justify-between gap-3 py-3 text-left transition hover:bg-white/[0.02] rounded-lg px-2 -mx-2"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-white">{bill.customerName}</p>
-                    <p className="truncate text-xs text-[#A1A1AA]">
-                      {bill.mobileBrand} {bill.mobileModel} · {bill.billNumber}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0 text-right">
-                    <div>
-                      <span className="block text-sm font-bold tabular-nums text-white">
-                        {formatINR(bill.totalAmount)}
-                      </span>
-                      {bill.remainingBalance > 0 && (
-                        <span className="block text-[11px] tabular-nums text-[#FF8C00]">
-                          Due {formatINR(bill.remainingBalance)}
+              {recentSales.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-white/10 bg-[#0A0B0F] p-6 text-center">
+                  <p className="text-sm text-[#A1A1AA]">No sales invoices created yet.</p>
+                  {canCreateInvoice && (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('new-invoice')}
+                      className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/15"
+                    >
+                      <FilePlus2 className="h-4 w-4 text-[#FF8C00]" />
+                      <span>Create Invoice</span>
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <div className="divide-y divide-white/10">
+                  {recentSales.map((inv) => (
+                    <button
+                      key={inv.id}
+                      type="button"
+                      onClick={() => onOpenSale(inv)}
+                      className="flex min-h-[56px] w-full items-center justify-between gap-3 py-3 text-left transition hover:bg-white/[0.02] rounded-lg px-2 -mx-2"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-white">{inv.customerName}</p>
+                        <p className="truncate text-xs text-[#A1A1AA]">
+                          {inv.productName} · {inv.invoiceNumber}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="text-sm font-bold tabular-nums text-white">
+                          {formatINR(inv.totalAmount)}
                         </span>
-                      )}
-                    </div>
-                    <ChevronRight className="h-4 w-4 text-neutral-500" />
-                  </div>
-                </button>
-              ))}
+                        <ChevronRight className="h-4 w-4 text-neutral-500" />
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           )}
-        </div>
-      </section>
+
+          {/* Recent Repairing Bills */}
+          {canViewRepairs && (
+            <div className="rounded-2xl border border-white/10 bg-[#101116] p-5 sm:p-6">
+              <div className="flex items-center justify-between gap-4 mb-4">
+                <h2 className="text-base font-bold text-white">Recent Repairing Bills</h2>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('repair-history')}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#00BFFF] hover:underline whitespace-nowrap"
+                >
+                  <span>View all</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
+              {recentRepairs.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-white/10 bg-[#0A0B0F] p-6 text-center">
+                  <p className="text-sm text-[#A1A1AA]">No repairing bills created yet.</p>
+                  {canCreateRepair && (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('new-repair')}
+                      className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/15"
+                    >
+                      <ClipboardList className="h-4 w-4 text-[#00BFFF]" />
+                      <span>Create Repairing Bill</span>
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <div className="divide-y divide-white/10">
+                  {recentRepairs.map((bill) => (
+                    <button
+                      key={bill.id}
+                      type="button"
+                      onClick={() => onOpenRepair(bill)}
+                      className="flex min-h-[56px] w-full items-center justify-between gap-3 py-3 text-left transition hover:bg-white/[0.02] rounded-lg px-2 -mx-2"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-white">{bill.customerName}</p>
+                        <p className="truncate text-xs text-[#A1A1AA]">
+                          {bill.mobileBrand} {bill.mobileModel} · {bill.billNumber}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0 text-right">
+                        <div>
+                          <span className="block text-sm font-bold tabular-nums text-white">
+                            {formatINR(bill.totalAmount)}
+                          </span>
+                          {bill.remainingBalance > 0 && (
+                            <span className="block text-[11px] tabular-nums text-[#FF8C00]">
+                              Due {formatINR(bill.remainingBalance)}
+                            </span>
+                          )}
+                        </div>
+                        <ChevronRight className="h-4 w-4 text-neutral-500" />
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }

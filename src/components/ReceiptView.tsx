@@ -22,6 +22,8 @@ import { downloadRepairBillPdf, downloadSalesInvoicePdf } from '../utils/pdf';
 
 interface ReceiptViewProps {
   activeReceipt: ActiveReceipt;
+  canExportPdfShare?: boolean;
+  canDelete?: boolean;
   onBackToDashboard: () => void;
   onBackToOrigin: () => void;
   onDelete: (kind: 'sale' | 'repair', id: string) => void;
@@ -30,6 +32,8 @@ interface ReceiptViewProps {
 
 export function ReceiptView({
   activeReceipt,
+  canExportPdfShare = true,
+  canDelete = true,
   onBackToDashboard,
   onBackToOrigin,
   onDelete,
@@ -143,79 +147,85 @@ export function ReceiptView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2 text-xs sm:text-sm font-bold text-black transition hover:brightness-105"
-          >
-            <MessageCircle className="h-4 w-4" />
-            <span>Send on WhatsApp</span>
-          </a>
-
-          <button
-            type="button"
-            onClick={handleDownloadPdf}
-            disabled={downloadingPdf}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl brand-orange-gradient px-4 py-2 text-xs sm:text-sm font-bold text-white transition hover:brightness-110 disabled:opacity-60"
-          >
-            <Download className="h-4 w-4" />
-            <span>{downloadingPdf ? 'Generating...' : 'Download PDF'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handlePrint}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#00BFFF]/40 bg-[#00BFFF]/10 px-4 py-2 text-xs sm:text-sm font-bold text-[#00BFFF] transition hover:bg-[#00BFFF]/20"
-          >
-            <Printer className="h-4 w-4" />
-            <span>Print</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleCopy}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-white/15 bg-[#101116] px-3.5 py-2 text-xs sm:text-sm font-semibold text-white transition hover:border-white/30"
-          >
-            {copied ? (
-              <>
-                <Check className="h-4 w-4 text-[#00BFFF]" />
-                <span className="text-[#00BFFF]">Copied</span>
-              </>
-            ) : (
-              <>
-                <Copy className="h-4 w-4" />
-                <span>Copy Text</span>
-              </>
-            )}
-          </button>
-
-          {confirmDelete ? (
+          {canExportPdfShare && (
             <>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2 text-xs sm:text-sm font-bold text-black transition hover:brightness-105"
+              >
+                <MessageCircle className="h-4 w-4" />
+                <span>Send on WhatsApp</span>
+              </a>
+
               <button
                 type="button"
-                onClick={() => setConfirmDelete(false)}
-                className="min-h-[44px] rounded-xl border border-white/15 bg-[#101116] px-3 py-2 text-xs font-semibold text-[#A1A1AA] hover:text-white"
+                onClick={handleDownloadPdf}
+                disabled={downloadingPdf}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl brand-orange-gradient px-4 py-2 text-xs sm:text-sm font-bold text-white transition hover:brightness-110 disabled:opacity-60"
               >
-                Cancel
+                <Download className="h-4 w-4" />
+                <span>{downloadingPdf ? 'Generating...' : 'Download PDF'}</span>
               </button>
+
               <button
                 type="button"
-                onClick={() => onDelete(activeReceipt.kind, record.id)}
-                className="min-h-[44px] rounded-xl bg-[#FF4D6D] px-3.5 py-2 text-xs font-semibold text-white hover:brightness-110"
+                onClick={handlePrint}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#00BFFF]/40 bg-[#00BFFF]/10 px-4 py-2 text-xs sm:text-sm font-bold text-[#00BFFF] transition hover:bg-[#00BFFF]/20"
               >
-                Confirm Delete
+                <Printer className="h-4 w-4" />
+                <span>Print</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-white/15 bg-[#101116] px-3.5 py-2 text-xs sm:text-sm font-semibold text-white transition hover:border-white/30"
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-4 w-4 text-[#00BFFF]" />
+                    <span className="text-[#00BFFF]">Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-4 w-4" />
+                    <span>Copy Text</span>
+                  </>
+                )}
               </button>
             </>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setConfirmDelete(true)}
-              aria-label="Delete invoice"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-white/15 bg-[#101116] px-3 text-[#A1A1AA] transition hover:border-[#FF4D6D]/50 hover:text-[#FF4D6D]"
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
+          )}
+
+          {canDelete && (
+            confirmDelete ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(false)}
+                  className="min-h-[44px] rounded-xl border border-white/15 bg-[#101116] px-3 py-2 text-xs font-semibold text-[#A1A1AA] hover:text-white"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onDelete(activeReceipt.kind, record.id)}
+                  className="min-h-[44px] rounded-xl bg-[#FF4D6D] px-3.5 py-2 text-xs font-semibold text-white hover:brightness-110"
+                >
+                  Confirm Delete
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(true)}
+                aria-label="Delete invoice"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-white/15 bg-[#101116] px-3 text-[#A1A1AA] transition hover:border-[#FF4D6D]/50 hover:text-[#FF4D6D]"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            )
           )}
         </div>
       </div>

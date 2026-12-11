@@ -8,6 +8,8 @@ interface HistoryViewProps {
   mode: 'sale' | 'repair';
   salesInvoices?: SalesInvoiceRecord[];
   repairBills?: RepairBillRecord[];
+  canCreate?: boolean;
+  canExportPdfShare?: boolean;
   onOpenSale?: (record: SalesInvoiceRecord) => void;
   onOpenRepair?: (record: RepairBillRecord) => void;
   onCreateNew: () => void;
@@ -20,6 +22,8 @@ export function HistoryView({
   mode,
   salesInvoices = [],
   repairBills = [],
+  canCreate = true,
+  canExportPdfShare = true,
   onOpenSale,
   onOpenRepair,
   onCreateNew,
@@ -90,14 +94,16 @@ export function HistoryView({
             ? 'Create your first mobile sales invoice to see it listed here.'
             : 'Create your first repairing bill to track service work and balances here.'}
         </p>
-        <button
-          type="button"
-          onClick={onCreateNew}
-          className="mt-5 inline-flex min-h-[48px] items-center gap-2 rounded-xl brand-orange-gradient px-5 py-2.5 text-sm font-bold text-white transition hover:brightness-110"
-        >
-          <FilePlus2 className="h-4 w-4" />
-          <span>{mode === 'sale' ? 'Create Invoice' : 'Create Repairing Bill'}</span>
-        </button>
+        {canCreate && (
+          <button
+            type="button"
+            onClick={onCreateNew}
+            className="mt-5 inline-flex min-h-[48px] items-center gap-2 rounded-xl brand-orange-gradient px-5 py-2.5 text-sm font-bold text-white transition hover:brightness-110"
+          >
+            <FilePlus2 className="h-4 w-4" />
+            <span>{mode === 'sale' ? 'Create Invoice' : 'Create Repairing Bill'}</span>
+          </button>
+        )}
       </div>
     );
   }
@@ -220,15 +226,17 @@ export function HistoryView({
                                 <Eye className="h-3.5 w-3.5" />
                                 <span>View</span>
                               </button>
-                              <button
-                                type="button"
-                                onClick={() => void handleDownload(inv)}
-                                title="Download PDF"
-                                aria-label={`Download ${inv.invoiceNumber} PDF`}
-                                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-[#050505] text-[#A1A1AA] hover:border-[#FF8C00] hover:text-white"
-                              >
-                                <Download className="h-3.5 w-3.5" />
-                              </button>
+                              {canExportPdfShare && (
+                                <button
+                                  type="button"
+                                  onClick={() => void handleDownload(inv)}
+                                  title="Download PDF"
+                                  aria-label={`Download ${inv.invoiceNumber} PDF`}
+                                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-[#050505] text-[#A1A1AA] hover:border-[#FF8C00] hover:text-white"
+                                >
+                                  <Download className="h-3.5 w-3.5" />
+                                </button>
+                              )}
                             </div>
                           </td>
                         </tr>
@@ -271,15 +279,17 @@ export function HistoryView({
                                 <Eye className="h-3.5 w-3.5" />
                                 <span>View</span>
                               </button>
-                              <button
-                                type="button"
-                                onClick={() => void handleDownload(bill)}
-                                title="Download PDF"
-                                aria-label={`Download ${bill.billNumber} PDF`}
-                                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-[#050505] text-[#A1A1AA] hover:border-[#00BFFF] hover:text-white"
-                              >
-                                <Download className="h-3.5 w-3.5" />
-                              </button>
+                              {canExportPdfShare && (
+                                <button
+                                  type="button"
+                                  onClick={() => void handleDownload(bill)}
+                                  title="Download PDF"
+                                  aria-label={`Download ${bill.billNumber} PDF`}
+                                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-[#050505] text-[#A1A1AA] hover:border-[#00BFFF] hover:text-white"
+                                >
+                                  <Download className="h-3.5 w-3.5" />
+                                </button>
+                              )}
                             </div>
                           </td>
                         </tr>
@@ -331,14 +341,16 @@ export function HistoryView({
                         <Eye className="h-4 w-4" />
                         <span>View / Print</span>
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => void handleDownload(inv)}
-                        aria-label={`Download ${inv.invoiceNumber} PDF`}
-                        className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-white/15 bg-[#050505] px-3 text-xs font-semibold text-[#A1A1AA]"
-                      >
-                        <Download className="h-4 w-4" />
-                      </button>
+                      {canExportPdfShare && (
+                        <button
+                          type="button"
+                          onClick={() => void handleDownload(inv)}
+                          aria-label={`Download ${inv.invoiceNumber} PDF`}
+                          className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-white/15 bg-[#050505] px-3 text-xs font-semibold text-[#A1A1AA]"
+                        >
+                          <Download className="h-4 w-4" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))
@@ -382,14 +394,16 @@ export function HistoryView({
                         <Eye className="h-4 w-4" />
                         <span>View / Print</span>
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => void handleDownload(bill)}
-                        aria-label={`Download ${bill.billNumber} PDF`}
-                        className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-white/15 bg-[#050505] px-3 text-xs font-semibold text-[#A1A1AA]"
-                      >
-                        <Download className="h-4 w-4" />
-                      </button>
+                      {canExportPdfShare && (
+                        <button
+                          type="button"
+                          onClick={() => void handleDownload(bill)}
+                          aria-label={`Download ${bill.billNumber} PDF`}
+                          className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-white/15 bg-[#050505] px-3 text-xs font-semibold text-[#A1A1AA]"
+                        >
+                          <Download className="h-4 w-4" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))}

@@ -20,6 +20,7 @@ interface LandingPageProps {
   settings: ShopSettings;
   salesInvoices: SalesInvoiceRecord[];
   repairBills: RepairBillRecord[];
+  isAuthenticated?: boolean;
   onGetStarted: (targetSection?: NavSection) => void;
 }
 
@@ -78,6 +79,7 @@ export function LandingPage({
   settings,
   salesInvoices,
   repairBills,
+  isAuthenticated = false,
   onGetStarted,
 }: LandingPageProps) {
   const { isInstalled, install } = usePWAInstall();
@@ -171,7 +173,7 @@ export function LandingPage({
               onClick={() => onGetStarted('dashboard')}
               className="inline-flex min-h-[40px] sm:min-h-[44px] items-center justify-center gap-2 rounded-xl brand-orange-gradient px-3.5 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-bold text-white shadow-lg shadow-[#FF8C00]/20 transition hover:brightness-110 active:scale-[0.98] whitespace-nowrap shrink-0"
             >
-              <span>Get Started</span>
+              <span>{isAuthenticated ? 'Dashboard' : 'Login'}</span>
             </button>
           </div>
         </div>
@@ -207,7 +209,7 @@ export function LandingPage({
                 onClick={() => onGetStarted('dashboard')}
                 className="inline-flex min-h-[50px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl brand-orange-gradient px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#FF8C00]/25 transition hover:brightness-110 active:scale-[0.98] whitespace-nowrap"
               >
-                <span>Get Started</span>
+                <span>{isAuthenticated ? 'Open Dashboard' : 'Get Started'}</span>
                 <ArrowRight className="h-4 w-4" />
               </button>
               {!isInstalled && (
@@ -319,7 +321,9 @@ export function LandingPage({
                     {recentSales.length === 0 ? (
                       <div className="rounded-xl border border-dashed border-white/10 bg-[#050505] p-5 text-center">
                         <p className="text-xs text-[#A1A1AA]">
-                          No invoices created yet. Click Get Started to create your first bill.
+                          {isAuthenticated
+                            ? 'No invoices created yet. Create your first sales bill.'
+                            : 'Sign in with an authorized shop account to view sales invoices.'}
                         </p>
                       </div>
                     ) : (
@@ -359,7 +363,9 @@ export function LandingPage({
                     {recentRepairs.length === 0 ? (
                       <div className="rounded-xl border border-dashed border-white/10 bg-[#050505] p-5 text-center">
                         <p className="text-xs text-[#A1A1AA]">
-                          No repairing jobs logged yet. Start tracking device repairs in seconds.
+                          {isAuthenticated
+                            ? 'No repairing jobs logged yet. Start tracking device repairs in seconds.'
+                            : 'Sign in with an authorized shop account to view repairing jobs.'}
                         </p>
                       </div>
                     ) : (

@@ -7,13 +7,15 @@ import { PWAInstallButton } from './PWAInstallButton';
 interface SettingsViewProps {
   settings: ShopSettings;
   onUpdateSettings: (next: ShopSettings) => void;
-  onRestoreBackup: (rawPayload: unknown) => void;
+  onExportBackup?: () => Promise<unknown>;
+  onRestoreBackup: (rawPayload: unknown) => Promise<void> | void;
   onNotify: (message: string, tone?: 'success' | 'error') => void;
 }
 
 export function SettingsView({
   settings,
   onUpdateSettings,
+  onExportBackup,
   onRestoreBackup,
   onNotify,
 }: SettingsViewProps) {
@@ -64,20 +66,24 @@ export function SettingsView({
     e.target.value = '';
   };
 
-  const handleExportBackup = () => {
-    const payload = exportBackupPayload();
-    const json = JSON.stringify(payload, null, 2);
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    const dateStr = new Date().toISOString().slice(0, 10);
-    a.href = url;
-    a.download = `f-solution-backup-${dateStr}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    onNotify('Backup JSON downloaded');
+  const handleExportBackup = async () => {
+    try {
+      const payload = onExportBackup ? await onExportBackup() : exportBackupPayload();
+      const json = JSON.stringify(payload, null, 2);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `f-solution-backup-${dateStr}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      onNotify('Backup JSON downloaded');
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : 'Failed to export backup', 'error');
+    }
   };
 
   const handleImportBackup = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -85,10 +91,10 @@ export function SettingsView({
     if (!file) return;
 
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
       try {
         const parsed = JSON.parse(String(reader.result));
-        onRestoreBackup(parsed);
+        await onRestoreBackup(parsed);
         onNotify('Backup restored successfully');
       } catch (err) {
         onNotify(
@@ -427,7 +433,7 @@ export function SettingsView({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <button
               type="button"
-              onClick={handleExportBackup}
+              onClick={() => void handleExportBackup()}
               className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#050505] px-4 py-2.5 text-sm font-semibold text-white transition hover:border-[#00BFFF]"
             >
               <Download className="h-4 w-4 text-[#00BFFF]" />
